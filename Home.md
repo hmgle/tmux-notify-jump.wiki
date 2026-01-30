@@ -4,7 +4,9 @@ Send desktop notifications on Linux and jump to a target tmux pane when you clic
 
 On X11, it can also focus your terminal window before switching panes. On Wayland, focusing is disabled automatically, but notifications + tmux jumping still work.
 
-Demo: [demo.mp4](demo.mp4)
+Demo: 
+
+https://github.com/user-attachments/assets/9717e123-f016-4c22-b112-eff8ce22f804
 
 ## Features
 
