@@ -1,8 +1,8 @@
 # Troubleshooting
 
-## No action buttons / clicking does nothing
+## No actions / click-to-jump doesn’t work (Linux)
 
-This tool relies on notification *actions* (`notify-send -A ... --wait ...`). If your notification stack doesn't support actions, the script falls back to a plain notification (no "Jump" button).
+This tool relies on notification actions on Linux (`notify-send -A ... --wait ...`). If your notification daemon doesn’t support actions, the script falls back to a plain notification (no jump).
 
 Quick check:
 
@@ -10,37 +10,46 @@ Quick check:
 notify-send -A "test=Test" --wait "Test" "Click the button"
 ```
 
-If you still want the tmux jump behavior but don't care about focusing, run with `--no-activate` (or set `TMUX_NOTIFY_WINDOW_ID` / `--class` / `--classes` on X11).
+## macOS click does nothing
 
-## Focus doesn't work
+`terminal-notifier -execute` runs the callback without inheriting your shell environment. The macOS script prefixes common Homebrew PATHs (`/opt/homebrew/bin` and `/usr/local/bin`) to help, but if you installed tools elsewhere you may need to adjust your environment or install with Homebrew.
 
-- Wayland: `xdotool` cannot focus windows reliably; the script auto-disables focusing.
+Also verify `terminal-notifier` is installed and on your PATH:
+
+```bash
+command -v terminal-notifier
+```
+
+## Jump switches the wrong tmux session/client
+
+The scripts try to switch the tmux client that *sent* the notification (not just “any” client). Make sure the notification was sent from inside the tmux client you care about.
+
+For wrappers, ensure you run Codex/Claude inside tmux so `TMUX_PANE` is set.
+
+## Focus goes to the wrong terminal window (Linux/X11)
+
+- Wayland: terminal focusing is auto-disabled.
 - X11: install `xdotool`, or use one of:
   - `--no-activate`
   - `TMUX_NOTIFY_WINDOW_ID=<X11 window id>`
   - `--class <CLASS>` / `--classes <A,B>`
 
-Find the terminal window class (X11 only):
+Find your terminal class (X11):
 
 ```bash
 xprop | grep WM_CLASS
 ```
 
-## Jump goes to the wrong place
+## Wrappers do nothing
 
-- Make sure the notification was sent from the tmux client you care about (wrappers use `TMUX_PANE` to infer the source).
-- Prefer passing an explicit target:
+Both wrappers require `jq` and will no-op if it’s missing.
 
-```bash
-./tmux-notify-jump.sh --target "session:window.pane" "Title" "Body"
-```
+Enable debug logs:
+
+- Codex: `CODEX_NOTIFY_DEBUG=1` (default log: `~/.codex/log/notify-codex.log`)
+- Claude: `CLAUDE_NOTIFY_DEBUG=1` (default log: `~/.claude/log/notify-claude-code.log`)
 
 ## tmux errors (server not running / target not found)
 
 - Verify tmux is running: `tmux list-sessions`
-- List panes and copy a valid target: `./tmux-notify-jump.sh --list`
-
-## Wrapper debug logs (optional)
-
-- Codex: set `CODEX_NOTIFY_DEBUG=1` (logs to `~/.codex/log/notify-tmux.log` by default)
-- Claude: set `CLAUDE_NOTIFY_DEBUG=1` (logs to `~/.claude/log/notify-claude.log` by default)
+- List panes and copy a valid target: `tmux-notify-jump --list`

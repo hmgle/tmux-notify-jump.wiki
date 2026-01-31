@@ -1,43 +1,48 @@
-# Codex CLI Integration
+# Codex Integration
 
-Use `notify-tmux.sh` as your Codex CLI notify hook to receive desktop notifications when tasks complete.
+Use `notify-codex.sh` as your Codex `notify` hook; it triggers on `agent-turn-complete` and calls `tmux-notify-jump`.
 
-## Configuration
+## Configure
 
-Add the following to your Codex configuration file at `~/.codex/config.toml`:
+`~/.codex/config.toml`:
 
 ```toml
-notify = ["/path/to/notify-tmux.sh"]
+notify = ["/path/to/notify-codex.sh"]
 ```
 
-Replace `/path/to/` with the actual path to your tmux-notify-jump installation.
+Notes:
 
-## How It Works
+- `notify` must be **top-level** (before any `[table]` / `[[array-of-tables]]` sections), otherwise TOML scoping will place it under the last table.
+- Run Codex inside tmux so `TMUX_PANE` is available.
 
-1. Codex CLI triggers the notify hook when an event occurs
-2. The wrapper script parses the JSON payload passed as `$1` (either a JSON string or a path to a JSON file)
-3. It extracts event information and sends a notification via `tmux-notify-jump.sh`
-4. Clicking "Jump" focuses your terminal and switches to the originating tmux pane
+If you installed via `./install.sh`, you can auto-configure with:
+
+```bash
+./install.sh --prefix "$HOME/.local" --symlink --configure-codex
+```
+
+## How it works
+
+- Codex passes a JSON payload as `$1` (either a JSON string or a path to a JSON file).
+- The wrapper extracts the event type and message summary via `jq`.
+- It uses `TMUX_PANE` to find the current pane and calls `tmux-notify-jump --detach` so it won’t block.
 
 ## Requirements
 
-- Run Codex inside a tmux session (so `TMUX_PANE` is available)
-- `jq` must be installed for JSON parsing
+- `jq` (otherwise wrapper no-ops)
+- `tmux`
+- Platform dependencies (see [Installation](Installation))
 
-## Environment Variables
+## Environment variables
 
-| Variable                  | Description                | Default                        |
-| ------------------------- | -------------------------- | ------------------------------ |
-| `CODEX_NOTIFY_TIMEOUT_MS` | Notification timeout in ms | `0` (sticky)                   |
-| `CODEX_NOTIFY_MAX_TITLE`  | Max title length           | `80`                           |
-| `CODEX_NOTIFY_MAX_BODY`   | Max body length            | `200`                          |
-| `CODEX_NOTIFY_QUIET`      | Suppress output (1=yes)    | `1`                            |
-| `CODEX_NOTIFY_DEBUG`      | Enable debug logging       | `0`                            |
-| `CODEX_NOTIFY_DEBUG_LOG`  | Debug log file path        | `~/.codex/log/notify-tmux.log` |
-| `TMUX_NOTIFY_JUMP_SH`     | Path to main script        | (auto-detect)                  |
+| Variable | Description | Default |
+| --- | --- | --- |
+| `CODEX_NOTIFY_TIMEOUT_MS` | Notification timeout in ms | `0` |
+| `CODEX_NOTIFY_MAX_TITLE` | Max title length | `80` |
+| `CODEX_NOTIFY_MAX_BODY` | Max body length | `200` |
+| `CODEX_NOTIFY_QUIET` | Suppress output (`1` = yes) | `1` |
+| `CODEX_NOTIFY_DEBUG` | Enable debug logging | `0` |
+| `CODEX_NOTIFY_DEBUG_LOG` | Debug log path | `~/.codex/log/notify-codex.log` |
+| `TMUX_NOTIFY_JUMP_SH` | Override jump command | (auto) |
 
-## Usage Notes
-
-- The wrapper uses `--detach` mode by default to avoid blocking on `notify-send --wait`
-- Default timeout is `0` (sticky notification) so it stays until you click an action
-- The notification title includes the event type and last assistant message summary
+See [Troubleshooting](Troubleshooting) if notifications don’t appear or click-to-jump doesn’t work.

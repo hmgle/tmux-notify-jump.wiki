@@ -1,33 +1,67 @@
-# Setup
+# Installation
 
-This project is a small Bash script (`tmux-notify-jump.sh`) plus optional wrapper scripts for Codex CLI / Claude Code.
+## Requirements
 
-## What You Need
+### Linux (X11)
 
-- `tmux` (you must have a running tmux server; the tool targets a tmux pane)
-- `notify-send` (libnotify) with action support (`-A` and `--wait`)
-- Optional (X11 only): `xdotool` to focus the terminal window before jumping
-  - On Wayland, focusing is disabled automatically (notifications + tmux jumping still work)
-- Optional: `python3` for better Unicode-safe truncation / wrapping
-- Optional: `jq` if you use `notify-tmux.sh` or `notify-claude.sh` (they parse JSON)
+- `tmux`
+- `notify-send` (libnotify) with action support (typically `notify-send -A ... --wait`)
 
-Install dependencies using your distro's package manager and refer to their upstream docs when needed.
+Optional:
+
+- `xdotool` to focus the terminal window before jumping (auto-disabled on Wayland)
+- `python3` for better Unicode-safe truncation and wrapping
+
+### macOS
+
+- `tmux`
+- `terminal-notifier`
+- `osascript` (built-in)
+
+Optional:
+
+- `python3` for better Unicode-safe truncation
+
+### Wrappers (Codex / Claude hooks)
+
+- `jq` (required by `notify-codex.sh` and `notify-claude-code.sh`; if missing, wrappers no-op)
 
 ## Install
 
+### Recommended: install into your PATH
+
 ```bash
-git clone https://github.com/hmgle/tmux-notify-jump.git
-cd tmux-notify-jump
-chmod +x tmux-notify-jump.sh notify-tmux.sh notify-claude.sh
+./install.sh --prefix "$HOME/.local" --symlink
 ```
 
-(Optional) Put it on your PATH:
+Notes:
+
+- Use `--copy` to install copies instead of symlinks.
+- Use `--bindir <dir>` to choose the install directory (defaults to `<prefix>/bin`).
+- Uninstall:
 
 ```bash
-export PATH="$PATH:/path/to/tmux-notify-jump"
-# or:
-mkdir -p "$HOME/.local/bin"
-ln -sf "/path/to/tmux-notify-jump/tmux-notify-jump.sh" "$HOME/.local/bin/tmux-notify-jump"
+./install.sh --prefix "$HOME/.local" --uninstall
+```
+
+### Optional: auto-configure hooks
+
+The installer can update config files (and makes timestamped backups). It will *not* overwrite an existing top-level `notify=` in Codex config, and it avoids clobbering unknown Claude schema.
+
+```bash
+./install.sh --prefix "$HOME/.local" --symlink --configure-codex
+./install.sh --prefix "$HOME/.local" --symlink --configure-claude
+```
+
+Override config paths if needed:
+
+- `--codex-config <path>` (default: `~/.codex/config.toml`)
+- `--claude-config <path>` (default: `~/.claude/settings.json`)
+
+### Run from the repo (no install)
+
+```bash
+chmod +x tmux-notify-jump tmux-notify-jump-linux.sh tmux-notify-jump-macos.sh notify-codex.sh notify-claude-code.sh
 ```
 
 ## Verify
@@ -35,8 +69,8 @@ ln -sf "/path/to/tmux-notify-jump/tmux-notify-jump.sh" "$HOME/.local/bin/tmux-no
 Run these from inside tmux:
 
 ```bash
-./tmux-notify-jump.sh --list
-./tmux-notify-jump.sh "0:0.0" "Test" "Click Jump to switch panes"
+./tmux-notify-jump --list
+./tmux-notify-jump "0:0.0" "Test" "Click Jump to switch panes"
 ```
 
-If you don't see action buttons, see [Troubleshooting](Troubleshooting).
+If you don’t see actions / click-to-jump, see [Troubleshooting](Troubleshooting).

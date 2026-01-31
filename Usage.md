@@ -1,128 +1,101 @@
 # Usage
 
-## Basic Syntax
+## Commands
+
+The recommended entry point is `tmux-notify-jump` (auto-selects Linux/macOS implementation):
 
 ```bash
-tmux-notify-jump.sh <session>:<window>.<pane> [title] [body]
-tmux-notify-jump.sh --target <session:window.pane> [options]
+tmux-notify-jump <session>:<window>.<pane> [title] [body]
+tmux-notify-jump --target <session:window.pane> [--title <title>] [--body <body>]
+tmux-notify-jump --list
 ```
 
-## Target Format
+You can also call platform-specific scripts directly:
 
-The target must be in the format `session:window.pane`:
+```bash
+tmux-notify-jump-linux.sh  <session>:<window>.<pane> [title] [body]
+tmux-notify-jump-macos.sh  <session>:<window>.<pane> [title] [body]
+```
 
-- `session` - tmux session name or number
-- `window` - window index or name within the session
-- `pane` - pane index within the window
+## Target format
 
-Examples: `0:0.0`, `work:1.2`, `dev:main.0`
+`session:window.pane`
 
-## Command-Line Options
+Examples:
 
-| Option              | Description                                              |
-| ------------------- | -------------------------------------------------------- |
-| `--target <target>` | Target pane in `session:window.pane` format              |
-| `--title <title>`   | Notification title (default: "Task complete")            |
-| `--body <body>`     | Notification body (default: "Click to jump to <target>") |
-| `--list`            | List available panes and exit                            |
-| `--no-activate`     | Do not focus the terminal window                         |
-| `--class <CLASS>`   | Terminal window class for focusing                       |
-| `--classes <A,B>`   | Comma-separated terminal window classes                  |
-| `--timeout <ms>`    | Notification timeout in milliseconds (default: 10000)    |
-| `--max-title <n>`   | Maximum title length, 0 = no limit (default: 80)         |
-| `--max-body <n>`    | Maximum body length, 0 = no limit (default: 200)         |
-| `--wrap-cols <n>`   | Wrap body text to n columns (default: 80, 0 = disable)   |
-| `--detach`          | Run in background and return immediately                 |
-| `--dry-run`         | Print what would happen without sending notification     |
-| `--quiet`           | Suppress non-error output                                |
-| `-h, --help`        | Show help message                                        |
+- `0:0.0`
+- `work:1.2`
+- `dev:0.1`
 
-## Environment Variables
+## Common options
 
-| Variable                           | Description                       | Default                            |
-| ---------------------------------- | --------------------------------- | ---------------------------------- |
-| `TMUX_NOTIFY_WINDOW_ID`            | Explicit X11 window ID to focus   | (auto-detect)                      |
-| `TMUX_NOTIFY_CLASS`                | Terminal window class for xdotool | `org.wezfurlong.wezterm`           |
-| `TMUX_NOTIFY_CLASSES`              | Comma-separated terminal classes  | `org.wezfurlong.wezterm,Alacritty` |
-| `TMUX_NOTIFY_TIMEOUT`              | Default timeout in ms             | `10000`                            |
-| `TMUX_NOTIFY_MAX_TITLE`            | Max title length                  | `80`                               |
-| `TMUX_NOTIFY_MAX_BODY`             | Max body length                   | `200`                              |
-| `TMUX_NOTIFY_WRAP_COLS`            | Body wrap columns                 | `80`                               |
-| `TMUX_NOTIFY_ACTION_GOTO_LABEL`    | Label for jump button             | `Jump`                             |
-| `TMUX_NOTIFY_ACTION_DISMISS_LABEL` | Label for dismiss button          | `Dismiss`                          |
+| Option | Description |
+| --- | --- |
+| `--list` | List available panes (`*` means active) |
+| `--no-activate` | Do not focus the terminal window before jumping |
+| `--timeout <ms>` | Notification timeout in ms (default: `10000`; `0` may be sticky depending on daemon/UI) |
+| `--max-title <n>` | Max title length (`0` = no truncation) |
+| `--max-body <n>` | Max body length (`0` = no truncation) |
+| `--wrap-cols <n>` | Wrap body text to `<n>` columns (default: `80`; `0` disables wrapping) |
+| `--detach` | Run in background (recommended for hooks/callback use) |
+| `--dry-run` | Print what would happen and exit |
+| `--quiet` | Suppress non-error output |
+
+### Linux/X11 options
+
+| Option | Description |
+| --- | --- |
+| `--class <CLASS>` | Use a single terminal window class |
+| `--classes <A,B>` | Comma-separated terminal window classes (default: `org.wezfurlong.wezterm,Alacritty`) |
+
+### macOS options
+
+| Option | Description |
+| --- | --- |
+| `--bundle-id <ID>` | Use a single terminal bundle id |
+| `--bundle-ids <A,B>` | Comma-separated bundle ids (default includes WezTerm, iTerm2, Terminal) |
+| `--ui <notification\|dialog>` | `notification`: normal notification; `dialog`: modal prompt with buttons |
+
+## Configuration (environment variables)
+
+CLI flags override env vars where applicable.
+
+- `TMUX_NOTIFY_CONFIG`: optional env file to load (default: `~/.config/tmux-notify-jump/env`)
+- `TMUX_NOTIFY_TIMEOUT`: default timeout in ms
+- `TMUX_NOTIFY_MAX_TITLE`, `TMUX_NOTIFY_MAX_BODY`: truncation limits (`0` = no truncation)
+- `TMUX_NOTIFY_WRAP_COLS`: default wrap width (`0` = no wrapping)
+- `TMUX_NOTIFY_ACTION_GOTO_LABEL`, `TMUX_NOTIFY_ACTION_DISMISS_LABEL`: button labels
+
+Linux/X11 focusing:
+
+- `TMUX_NOTIFY_WINDOW_ID`: explicit X11 window id to focus
+- `TMUX_NOTIFY_CLASS` / `TMUX_NOTIFY_CLASSES`: terminal window class(es) used by `xdotool search --class`
+
+macOS activation:
+
+- `TMUX_NOTIFY_BUNDLE_ID` / `TMUX_NOTIFY_BUNDLE_IDS`: terminal bundle id(s) used by `osascript`
+- `TMUX_NOTIFY_UI`: default UI mode (`notification` or `dialog`)
+
+Advanced:
+
+- `TMUX_NOTIFY_JUMP_SH`: override the implementation script used by `tmux-notify-jump`
+- `TMUX_NOTIFY_TMUX_SOCKET`: use a specific tmux socket (non-default server)
 
 ## Examples
 
-### Basic notification
-
 ```bash
-./tmux-notify-jump.sh "0:0.0" "Build finished" "Click to jump to the pane"
+# Send a notification
+./tmux-notify-jump "2:1.0" "Build finished" "Click to jump to the pane"
+
+# Don’t focus terminal window
+./tmux-notify-jump --target "work:0.1" --no-activate
+
+# Linux: set fallback classes
+./tmux-notify-jump --target "work:0.1" --classes "org.wezfurlong.wezterm,Alacritty"
+
+# macOS: set fallback bundle ids
+./tmux-notify-jump-macos.sh --target "work:0.1" --bundle-ids "com.github.wez.wezterm,com.googlecode.iterm2"
+
+# macOS: use a modal prompt that always waits
+TMUX_NOTIFY_UI=dialog ./tmux-notify-jump-macos.sh --target "work:0.1" --detach
 ```
-
-### Using named options
-
-```bash
-./tmux-notify-jump.sh --target "work:0.1" --title "Task complete" --body "Your build succeeded"
-```
-
-### List available panes
-
-```bash
-./tmux-notify-jump.sh --list
-# Output:
-#   * main:0.0 - bash
-#     main:0.1 - vim
-#     work:0.0 - htop
-```
-
-The `*` indicates the currently active pane.
-
-### Disable window focusing
-
-```bash
-./tmux-notify-jump.sh --target "work:0.1" --no-activate
-```
-
-### Specify terminal class
-
-```bash
-# Single class
-./tmux-notify-jump.sh --target "0:0.0" --class "Alacritty"
-
-# Multiple classes (tries in order)
-./tmux-notify-jump.sh --target "0:0.0" --classes "org.wezfurlong.wezterm,Alacritty,kitty"
-```
-
-### Sticky notification (no auto-dismiss)
-
-```bash
-./tmux-notify-jump.sh --target "0:0.0" --timeout 0 "Important" "This stays until clicked"
-```
-
-### Background mode (for hooks)
-
-```bash
-./tmux-notify-jump.sh --target "0:0.0" --detach "Done" "Task finished"
-```
-
-### Dry run (test without sending)
-
-```bash
-./tmux-notify-jump.sh --target "0:0.0" --dry-run "Test" "Body"
-# Output:
-# Target: 0:0.0
-# Title: Test
-# Body: Body
-# Window classes: org.wezfurlong.wezterm,Alacritty
-# Focus terminal: yes
-# Timeout: 10000
-```
-
-## Terminal focusing (X11)
-
-If you want the script to focus your terminal window before jumping, you may need to configure a window id or window class. See [Troubleshooting](Troubleshooting).
-
-## Next Steps
-
-- [Codex Integration](Codex-Integration) - Set up with Codex CLI
-- [Claude Code Integration](Claude-Code-Integration) - Set up with Claude Code
