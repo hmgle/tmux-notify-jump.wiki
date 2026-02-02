@@ -1,6 +1,6 @@
 # tmux-notify-jump
 
-Send a desktop notification on Linux/X11 or macOS.
+Send a desktop notification on Linux/X11 or macOS, and jump to a target tmux pane when you click it.
 
 - If tmux is available, you can jump to a target tmux pane when you click an action button.
 - If tmux is not available, you can still use it as a notification + "focus my terminal" helper (`--focus-only`).
@@ -11,6 +11,14 @@ Demo:
 
 https://github.com/user-attachments/assets/9717e123-f016-4c22-b112-eff8ce22f804
 
+## What's in this repo
+
+- `tmux-notify-jump`: cross-platform entry point (auto-selects Linux/macOS implementation)
+- `tmux-notify-jump-linux.sh`: Linux/X11 implementation (`notify-send` + optional `xdotool`)
+- `tmux-notify-jump-macos.sh`: macOS implementation (`terminal-notifier` + `osascript`)
+- `notify-codex.sh`: Codex CLI wrapper (reads JSON from `$1`)
+- `notify-claude-code.sh`: Claude Code wrapper (reads JSON from stdin)
+
 ## Features
 
 - **Cross-Platform**: Works on Linux/X11 and macOS
@@ -20,39 +28,39 @@ https://github.com/user-attachments/assets/9717e123-f016-4c22-b112-eff8ce22f804
 - **Dialog UI Mode**: Optional modal dialog with explicit buttons (requires zenity/kdialog/yad on Linux)
 - **Terminal Focus**: Focus the terminal window hosting your tmux session (X11: xdotool; macOS: osascript)
 - **AI Tool Integration**: Ready-to-use wrappers for [Codex CLI](Codex-Integration) and [Claude Code](Claude-Code-Integration)
-- **Unicode Support**: Proper handling of CJK and other wide characters
+- **Unicode Support**: Proper handling of CJK and other wide characters (uses `python3` if available)
 - **Deduplication**: Suppress duplicate notifications within a configurable time window
 - **Flexible Configuration**: Extensive environment variables and command-line options
 
-## Quick Start
+## Quick start
+
+Clone and run from the repo:
 
 ```bash
-# Clone the repository
 git clone https://github.com/hmgle/tmux-notify-jump.git
 cd tmux-notify-jump
 
-# Install (recommended)
+chmod +x tmux-notify-jump tmux-notify-jump-linux.sh tmux-notify-jump-macos.sh notify-codex.sh notify-claude-code.sh
+
+./tmux-notify-jump --list
+./tmux-notify-jump "0:0.0" "Build finished" "Click to jump to the pane"
+```
+
+Recommended: install scripts into your `PATH`:
+
+```bash
 ./install.sh --prefix "$HOME/.local" --symlink
-
-# Or make scripts executable manually
-chmod +x tmux-notify-jump notify-codex.sh notify-claude-code.sh
-
-# Send a notification (jump mode)
-./tmux-notify-jump "0:0.0" "Task Complete" "Click to jump"
-
-# Send a notification (focus-only mode, no tmux required)
-./tmux-notify-jump --focus-only --title "Done" --body "Click to focus terminal"
 ```
 
 ## Documentation
 
-- [Installation](Installation) - System requirements and setup
-- [Usage](Usage) - Command-line options and examples
-- [Codex Integration](Codex-Integration) - Configure with Codex CLI
-- [Claude Code Integration](Claude-Code-Integration) - Configure with Claude Code hooks
-- [Troubleshooting](Troubleshooting) - Common issues and solutions
+- [Installation](Installation)
+- [Usage](Usage)
+- [Codex Integration](Codex-Integration)
+- [Claude Code Integration](Claude-Code-Integration)
+- [Troubleshooting](Troubleshooting)
 
-## How It Works
+## How it works (high level)
 
 1. The script sends a desktop notification with action buttons
    - Linux: `notify-send` (or zenity/kdialog/yad in dialog mode)

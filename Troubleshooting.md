@@ -1,8 +1,8 @@
 # Troubleshooting
 
-## No action buttons / clicking does nothing
+## No actions / click-to-jump doesn't work (Linux)
 
-This tool relies on notification _actions_ (`notify-send -A ... --wait ...`). If your notification stack doesn't support actions, the script falls back to a plain notification (no "Jump" button).
+This tool relies on notification actions on Linux (`notify-send -A ... --wait ...`). If your notification daemon doesn't support actions, the script falls back to a plain notification (no jump).
 
 Quick check:
 
@@ -10,104 +10,46 @@ Quick check:
 notify-send -A "test=Test" --wait "Test" "Click the button"
 ```
 
-If you still want the tmux jump behavior but don't care about focusing, run with `--no-activate` (or set `TMUX_NOTIFY_WINDOW_ID` / `--class` / `--classes` on X11).
+## macOS click does nothing
 
-## Focus doesn't work (Linux/X11)
+`terminal-notifier -execute` runs the callback without inheriting your shell environment. The macOS script prefixes common Homebrew PATHs (`/opt/homebrew/bin` and `/usr/local/bin`) to help, but if you installed tools elsewhere you may need to adjust your environment or install with Homebrew.
 
-- Wayland: `xdotool` cannot focus windows reliably; the script auto-disables focusing.
+Also verify `terminal-notifier` is installed and on your PATH:
+
+```bash
+command -v terminal-notifier
+```
+
+## Jump switches the wrong tmux session/client
+
+The scripts try to switch the tmux client that *sent* the notification (not just "any" client). Make sure the notification was sent from inside the tmux client you care about.
+
+For wrappers, ensure you run Codex/Claude inside tmux so `TMUX_PANE` is set.
+
+## Focus goes to the wrong terminal window (Linux/X11)
+
+- Wayland: terminal focusing is auto-disabled.
 - X11: install `xdotool`, or use one of:
   - `--no-activate`
   - `TMUX_NOTIFY_WINDOW_ID=<X11 window id>`
   - `--class <CLASS>` / `--classes <A,B>`
 
-Find the terminal window class (X11 only):
+Find your terminal class (X11):
 
 ```bash
 xprop | grep WM_CLASS
 ```
 
-Click your terminal window; use the second string as the class (e.g. `org.wezfurlong.wezterm`).
+## Wrappers do nothing
 
-## Focus doesn't work (macOS)
+Both wrappers require `jq` and will no-op if it's missing.
 
-The script tries to detect the terminal hosting the tmux client that triggered the notification.
+Enable debug logs:
 
-- Override with `TMUX_NOTIFY_BUNDLE_ID` / `TMUX_NOTIFY_BUNDLE_IDS` or `--bundle-id` / `--bundle-ids`
-- Use `--no-activate` to disable focusing entirely
-
-Common bundle IDs:
-
-- WezTerm: `com.github.wez.wezterm`
-- iTerm2: `com.googlecode.iterm2`
-- Kitty: `net.kovidgoyal.kitty`
-- Terminal.app: `com.apple.Terminal`
-
-## macOS click does nothing
-
-`terminal-notifier -execute` runs the callback without inheriting your shell environment.
-
-- Ensure `tmux-notify-jump-macos.sh` is up to date (it passes callback args explicitly and adds common Homebrew paths to `PATH`)
-- In `--ui notification` mode, if the script is detached, it falls back to `-execute` where any click triggers the jump (no separate "Dismiss" action)
-- Use `--ui dialog` for explicit buttons
-
-## Jump goes to the wrong place
-
-- Make sure the notification was sent from the tmux client you care about (wrappers use `TMUX_PANE` to infer the source)
-- Prefer passing an explicit target:
-
-```bash
-tmux-notify-jump --target "session:window.pane" "Title" "Body"
-```
-
-- Or use pane IDs (`%1`) which are more stable than `session:window.pane`
+- Codex: `CODEX_NOTIFY_DEBUG=1` (default log: `~/.codex/log/notify-codex.log`)
+- Claude: `CLAUDE_NOTIFY_DEBUG=1` (default log: `~/.claude/log/notify-claude-code.log`)
 
 ## tmux errors (server not running / target not found)
 
 - Verify tmux is running: `tmux list-sessions`
 - List panes and copy a valid target: `tmux-notify-jump --list`
-- Use `--focus-only` mode if you don't need tmux jumping
-
-## Multiple tmux servers
-
-If you run multiple tmux servers, pass `--tmux-socket <path>` or set `TMUX_NOTIFY_TMUX_SOCKET` to pin the correct server.
-
-```bash
-tmux-notify-jump --tmux-socket /tmp/tmux-1000/other --target "%1" "Title" "Body"
-```
-
-## Dialog UI not working
-
-Linux dialog mode requires one of: `zenity` (GNOME/GTK), `kdialog` (KDE/Qt), or `yad`.
-
-```bash
-# Check if any are installed
-which zenity kdialog yad
-```
-
-Install one via your package manager if needed.
-
-## Wrapper debug logs
-
-Enable debug logging to see what's happening:
-
-- **Codex**: set `CODEX_NOTIFY_DEBUG=1`
-  - Logs to `~/.codex/log/notify-codex.log` by default
-- **Claude Code**: set `CLAUDE_NOTIFY_DEBUG=1`
-  - Logs to `~/.claude/log/notify-claude-code.log` by default
-
-## jq not found (wrappers no-op)
-
-The wrapper scripts require `jq` for JSON parsing. If `jq` is missing, they silently no-op.
-
-```bash
-# Check if jq is installed
-which jq
-
-# Install on Debian/Ubuntu
-sudo apt install jq
-
-# Install on macOS
-brew install jq
-```
-
-On macOS, tmux-launched processes sometimes inherit a restricted `PATH`. The wrappers add common Homebrew paths (`/opt/homebrew/bin:/usr/local/bin`) automatically.
