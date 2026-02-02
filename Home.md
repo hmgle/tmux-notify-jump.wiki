@@ -1,20 +1,27 @@
 # tmux-notify-jump
 
-Send desktop notifications on Linux and jump to a target tmux pane when you click an action button.
+Send a desktop notification on Linux/X11 or macOS.
 
-On X11, it can also focus your terminal window before switching panes. On Wayland, focusing is disabled automatically, but notifications + tmux jumping still work.
+- If tmux is available, you can jump to a target tmux pane when you click an action button.
+- If tmux is not available, you can still use it as a notification + "focus my terminal" helper (`--focus-only`).
 
-Demo: 
+In other words: it's tmux-aware, but not tmux-only.
+
+Demo:
 
 https://github.com/user-attachments/assets/9717e123-f016-4c22-b112-eff8ce22f804
 
 ## Features
 
+- **Cross-Platform**: Works on Linux/X11 and macOS
 - **Desktop Notifications**: Send notifications with customizable title and body
 - **Click-to-Jump**: Click the notification action button to instantly jump to the target tmux pane
-- **Terminal Focus (X11)**: Focus the terminal window hosting your tmux session (auto-disabled on Wayland or if `xdotool` is missing)
+- **Focus-Only Mode**: Works without tmux - just focuses your terminal window on click
+- **Dialog UI Mode**: Optional modal dialog with explicit buttons (requires zenity/kdialog/yad on Linux)
+- **Terminal Focus**: Focus the terminal window hosting your tmux session (X11: xdotool; macOS: osascript)
 - **AI Tool Integration**: Ready-to-use wrappers for [Codex CLI](Codex-Integration) and [Claude Code](Claude-Code-Integration)
 - **Unicode Support**: Proper handling of CJK and other wide characters
+- **Deduplication**: Suppress duplicate notifications within a configurable time window
 - **Flexible Configuration**: Extensive environment variables and command-line options
 
 ## Quick Start
@@ -24,11 +31,17 @@ https://github.com/user-attachments/assets/9717e123-f016-4c22-b112-eff8ce22f804
 git clone https://github.com/hmgle/tmux-notify-jump.git
 cd tmux-notify-jump
 
-# Make scripts executable
-chmod +x tmux-notify-jump.sh notify-tmux.sh notify-claude.sh
+# Install (recommended)
+./install.sh --prefix "$HOME/.local" --symlink
 
-# Send a notification
-./tmux-notify-jump.sh "0:0.0" "Task Complete" "Click to jump"
+# Or make scripts executable manually
+chmod +x tmux-notify-jump notify-codex.sh notify-claude-code.sh
+
+# Send a notification (jump mode)
+./tmux-notify-jump "0:0.0" "Task Complete" "Click to jump"
+
+# Send a notification (focus-only mode, no tmux required)
+./tmux-notify-jump --focus-only --title "Done" --body "Click to focus terminal"
 ```
 
 ## Documentation
@@ -41,16 +54,24 @@ chmod +x tmux-notify-jump.sh notify-tmux.sh notify-claude.sh
 
 ## How It Works
 
-1. The script sends a desktop notification using `notify-send` with action buttons
+1. The script sends a desktop notification with action buttons
+   - Linux: `notify-send` (or zenity/kdialog/yad in dialog mode)
+   - macOS: `terminal-notifier` (or osascript dialog in dialog mode)
 2. When you click the "Jump" button, the script:
-   - Focuses the terminal window (using `xdotool`)
+   - Focuses the terminal window (using `xdotool` on Linux or `osascript` on macOS)
    - Switches the tmux client to the target session
    - Selects the target window and pane
+3. In `--focus-only` mode, clicking just focuses your terminal (no tmux required)
 
 ## Requirements
 
-- Linux (X11 recommended if you want terminal focusing)
-- tmux
-- notify-send (libnotify) with action support
+- **Linux + X11** (Wayland focusing is not supported)
+  - `tmux` (required for jump mode; optional for `--focus-only`)
+  - `notify-send` (libnotify) with action support
+  - Optional: `zenity`/`kdialog`/`yad` for dialog UI mode
+- **macOS**
+  - `tmux` (required for jump mode; optional for `--focus-only`)
+  - `terminal-notifier`
+  - `osascript` (built-in)
 
 See [Installation](Installation) for full requirements and optional dependencies.
