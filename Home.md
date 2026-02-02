@@ -1,6 +1,6 @@
 # tmux-notify-jump
 
-Send a desktop notification on Linux/X11 or macOS, and jump to a target tmux pane when you click it.
+Send a desktop notification on Linux/X11 or macOS.
 
 - If tmux is available, you can jump to a target tmux pane when you click an action button.
 - If tmux is not available, you can still use it as a notification + "focus my terminal" helper (`--focus-only`).
@@ -28,39 +28,39 @@ https://github.com/user-attachments/assets/9717e123-f016-4c22-b112-eff8ce22f804
 - **Dialog UI Mode**: Optional modal dialog with explicit buttons (requires zenity/kdialog/yad on Linux)
 - **Terminal Focus**: Focus the terminal window hosting your tmux session (X11: xdotool; macOS: osascript)
 - **AI Tool Integration**: Ready-to-use wrappers for [Codex CLI](Codex-Integration) and [Claude Code](Claude-Code-Integration)
-- **Unicode Support**: Proper handling of CJK and other wide characters (uses `python3` if available)
+- **Unicode Support**: Proper handling of CJK and other wide characters
 - **Deduplication**: Suppress duplicate notifications within a configurable time window
 - **Flexible Configuration**: Extensive environment variables and command-line options
 
-## Quick start
-
-Clone and run from the repo:
+## Quick Start
 
 ```bash
+# Clone the repository
 git clone https://github.com/hmgle/tmux-notify-jump.git
 cd tmux-notify-jump
 
-chmod +x tmux-notify-jump tmux-notify-jump-linux.sh tmux-notify-jump-macos.sh notify-codex.sh notify-claude-code.sh
-
-./tmux-notify-jump --list
-./tmux-notify-jump "0:0.0" "Build finished" "Click to jump to the pane"
-```
-
-Recommended: install scripts into your `PATH`:
-
-```bash
+# Install (recommended)
 ./install.sh --prefix "$HOME/.local" --symlink
+
+# Or make scripts executable manually
+chmod +x tmux-notify-jump notify-codex.sh notify-claude-code.sh
+
+# Send a notification (jump mode)
+./tmux-notify-jump "0:0.0" "Task Complete" "Click to jump"
+
+# Send a notification (focus-only mode, no tmux required)
+./tmux-notify-jump --focus-only --title "Done" --body "Click to focus terminal"
 ```
 
 ## Documentation
 
-- [Installation](Installation)
-- [Usage](Usage)
-- [Codex Integration](Codex-Integration)
-- [Claude Code Integration](Claude-Code-Integration)
-- [Troubleshooting](Troubleshooting)
+- [Installation](Installation) - System requirements and setup
+- [Usage](Usage) - Command-line options and examples
+- [Codex Integration](Codex-Integration) - Configure with Codex CLI
+- [Claude Code Integration](Claude-Code-Integration) - Configure with Claude Code hooks
+- [Troubleshooting](Troubleshooting) - Common issues and solutions
 
-## How it works (high level)
+## How It Works
 
 1. The script sends a desktop notification with action buttons
    - Linux: `notify-send` (or zenity/kdialog/yad in dialog mode)
