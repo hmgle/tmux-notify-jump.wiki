@@ -104,6 +104,44 @@ Or add to `~/.config/tmux-notify-jump/env`:
 TMUX_NOTIFY_UI=dialog
 ```
 
+## UI and Timeout Routing
+
+You can override UI mode and timeout per notification type or hook event.
+
+### Per-Type Routing
+
+For `Notification` events, route by `notification_type`:
+
+| Variable                           | Description                        | Example                                             |
+| ---------------------------------- | ---------------------------------- | --------------------------------------------------- |
+| `CLAUDE_NOTIFY_UI_BY_TYPE`         | UI mode per notification type      | `idle_prompt:notification,permission_prompt:dialog` |
+| `CLAUDE_NOTIFY_TIMEOUT_MS_BY_TYPE` | Timeout (ms) per notification type | `idle_prompt:10000,permission_prompt:0`             |
+
+### Per-Event Routing
+
+Route by hook event name (applies to all events, not just `Notification`):
+
+| Variable                            | Description                 | Example                                 |
+| ----------------------------------- | --------------------------- | --------------------------------------- |
+| `CLAUDE_NOTIFY_UI_BY_EVENT`         | UI mode per hook event      | `Stop:notification,Notification:dialog` |
+| `CLAUDE_NOTIFY_TIMEOUT_MS_BY_EVENT` | Timeout (ms) per hook event | `Stop:5000,Notification:0`              |
+
+### Priority Order
+
+1. Per-type override (only for `Notification` events with a `notification_type`)
+2. Per-event override
+3. Default (`CLAUDE_NOTIFY_UI` / `CLAUDE_NOTIFY_TIMEOUT_MS` / `TMUX_NOTIFY_UI` / `TMUX_NOTIFY_TIMEOUT`)
+
+### Example
+
+Use dialog for most notifications, but use lightweight notification for `idle_prompt` with a 10-second timeout:
+
+```bash
+TMUX_NOTIFY_UI=dialog
+CLAUDE_NOTIFY_UI_BY_TYPE="idle_prompt:notification"
+CLAUDE_NOTIFY_TIMEOUT_MS_BY_TYPE="idle_prompt:10000"
+```
+
 ## Usage Notes
 
 - The wrapper uses `--detach` mode by default to avoid blocking on `notify-send --wait`
