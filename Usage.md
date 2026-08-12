@@ -7,6 +7,8 @@ There are two main modes:
 - **Jump mode**: pass `--target` (or a positional target). Requires a running tmux server.
 - **Focus-only mode**: pass `--focus-only`. Does not require tmux; clicking just focuses your terminal window/app.
 
+Jump mode selects the propagated sender client first, then an ordinary client already viewing the target session. If neither is available, the default `single` fallback moves the server's sole ordinary client. Control-mode clients are never selected, and the jump is refused when there are zero or multiple ordinary clients. Set `TMUX_NOTIFY_UNATTACHED_FALLBACK=none` to disable the sole-client fallback.
+
 ## Basic Syntax
 
 ```bash
@@ -72,6 +74,7 @@ CLI flags override environment variables where applicable.
 | `TMUX_NOTIFY_TMUX_SOCKET`          | tmux server socket path                           | (auto-detect)                      |
 | `TMUX_NOTIFY_FALLBACK_TARGET`      | Fall back to most recent tmux pane if not in tmux | `0`                                |
 | `TMUX_NOTIFY_FOCUS_ONLY_FALLBACK`  | Fall back to `--focus-only` if no tmux            | `1`                                |
+| `TMUX_NOTIFY_UNATTACHED_FALLBACK`  | Move the sole ordinary client (`single` or `none`) | `single`                           |
 | `TMUX_NOTIFY_CLASS`                | Terminal window class for xdotool (Linux)         | `org.wezfurlong.wezterm`           |
 | `TMUX_NOTIFY_CLASSES`              | Comma-separated terminal classes (Linux)          | `org.wezfurlong.wezterm,Alacritty` |
 | `TMUX_NOTIFY_BUNDLE_ID`            | Terminal bundle ID for osascript (macOS)          | (auto-detect)                      |
@@ -92,6 +95,8 @@ To switch modes without changing your Codex/Claude hook config, create `~/.confi
 ```bash
 TMUX_NOTIFY_UI=dialog
 ```
+
+Only `single` and `none` are valid values for `TMUX_NOTIFY_UNATTACHED_FALLBACK`. Unknown values emit a warning and use `single`. On macOS the value is forwarded to the notification click callback, including the detached `terminal-notifier -execute` path.
 
 ## Examples
 

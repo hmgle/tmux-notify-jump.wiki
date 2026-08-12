@@ -47,6 +47,7 @@ Common bundle IDs:
 `terminal-notifier -execute` runs the callback without inheriting your shell environment.
 
 - Ensure `tmux-notify-jump-macos.sh` is up to date (it passes callback args explicitly and adds common Homebrew paths to `PATH`)
+- An up-to-date script also forwards `TMUX_NOTIFY_UNATTACHED_FALLBACK` to the click callback
 - In `--ui notification` mode, if the script is detached, it falls back to `-execute` where any click triggers the jump (no separate "Dismiss" action)
 - Use `--ui dialog` for explicit buttons
 
@@ -60,6 +61,18 @@ tmux-notify-jump --target "session:window.pane" "Title" "Body"
 ```
 
 - Or use pane IDs (`%1`) which are more stable than `session:window.pane`
+
+## Target session is not visible
+
+The jump only selects ordinary terminal clients. Inspect the tmux client inventory:
+
+```bash
+tmux list-clients -F 'name=#{client_name} tty=#{client_tty} control=#{client_control_mode} session=#{session_name}'
+```
+
+A session with only `control=1` clients has no terminal to activate. By default, the script moves the server's sole ordinary client when no ordinary client is already viewing the target. It still refuses the jump when there are zero or multiple ordinary clients, or when `TMUX_NOTIFY_UNATTACHED_FALLBACK=none` enables strict mode.
+
+Attach a real terminal client or pass `--sender-tty` from the originating client to make the destination explicit. Use `TMUX_NOTIFY_UNATTACHED_FALLBACK=single` to restore the default sole-client fallback; unknown values warn and also use `single`.
 
 ## tmux errors (server not running / target not found)
 
