@@ -71,6 +71,7 @@ For an AI-tool integration, add one of the opt-in configuration flags:
 - [Codex Integration](Codex-Integration)
 - [Claude Code Integration](Claude-Code-Integration)
 - [Kimi Code Integration](Kimi-Code-Integration)
+- [OpenCode Integration](OpenCode-Integration)
 - [Pi Integration](Pi-Integration)
 - [Development](Development) — syntax, lint, test, and quality commands
 - [Troubleshooting](Troubleshooting) — notification, focus, tmux, and wrapper diagnostics

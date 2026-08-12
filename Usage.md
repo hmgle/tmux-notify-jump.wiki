@@ -226,4 +226,5 @@ TMUX_NOTIFY_DEBUG=1 tmux-notify-jump --target "%1" --dry-run
 - [Codex Integration](Codex-Integration)
 - [Claude Code Integration](Claude-Code-Integration)
 - [Kimi Code Integration](Kimi-Code-Integration)
+- [OpenCode Integration](OpenCode-Integration)
 - [Pi Integration](Pi-Integration)
