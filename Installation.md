@@ -1,31 +1,33 @@
 # Installation
 
-This project consists of a cross-platform entry point (`tmux-notify-jump`) plus platform-specific implementations and optional wrapper scripts for Codex CLI / Claude Code.
+The installer places the cross-platform entry point, shared library, platform implementations, tmux hook adapter, and all five AI-tool wrapper scripts in one `bin` directory. Integration configuration is opt-in.
 
 ## Requirements
 
-### Linux + X11
+### Linux
 
-- `tmux` (required for `--target`/`--list`; optional for `--focus-only`)
-- `notify-send` (libnotify) with action support (`-A` and `--wait`)
-- Optional: `xdotool` to focus the terminal window before jumping
-  - On Wayland, focusing is disabled automatically (notifications + tmux jumping still work)
-- Optional: `zenity` (GNOME/GTK), `kdialog` (KDE/Qt), or `yad` for dialog UI mode
-- Optional: `python3` for better Unicode-safe truncation / wrapping
+- `tmux` for `--target` and `--list`; optional for `--focus-only`
+- `notify-send` from libnotify with action support (`-A` and `--wait`)
+- X11 for window focusing. Under Wayland, notification delivery and tmux switching still work, but focusing is disabled automatically.
+- Optional `xdotool` for general terminal-window activation
+- Optional `awesome-client` for AwesomeWM activation when `xdotool` is unavailable
+- Optional `zenity`, `kdialog`, or `yad` for dialog UI
+- Optional `wezterm` plus `python3` or `jq` to activate the exact WezTerm tab/pane associated with a tmux client TTY
+- Optional `python3` for Unicode-safe truncation and wrapping
 
 ### macOS
 
-- `tmux` (required for `--target`/`--list`; optional for `--focus-only`)
-- `terminal-notifier` (install via `brew install terminal-notifier`)
-- `osascript` (built-in)
+- `tmux` for `--target` and `--list`; optional for `--focus-only`
+- `terminal-notifier` (`brew install terminal-notifier`)
+- `osascript` (built in)
 
-### Wrappers (Codex/Claude hooks)
+### Integration wrappers
 
-- `jq` (required by `notify-codex.sh` and `notify-claude-code.sh`; if missing, the wrappers no-op)
+`notify-codex.sh`, `notify-claude-code.sh`, `notify-kimi-code.sh`, `notify-opencode.sh`, and `notify-pi.sh` require `jq`. A missing `jq` makes the wrapper exit successfully without notifying so it does not break the host tool.
 
-## Install
+Automatic Claude Code configuration also requires `python3`. OpenCode and Pi require their normal TypeScript plugin/extension support.
 
-### Recommended: Using install.sh
+## Recommended installation
 
 ```bash
 git clone https://github.com/hmgle/tmux-notify-jump.git
@@ -33,52 +35,132 @@ cd tmux-notify-jump
 ./install.sh --prefix "$HOME/.local" --symlink
 ```
 
-Optional: configure hooks automatically (makes backups before editing):
+This installs symlinks in `$HOME/.local/bin` by default. Make sure that directory is on `PATH`:
 
 ```bash
-# Configure Codex CLI hook
-./install.sh --prefix "$HOME/.local" --symlink --configure-codex
-
-# Configure Claude Code hook
-./install.sh --prefix "$HOME/.local" --symlink --configure-claude
+export PATH="$HOME/.local/bin:$PATH"
 ```
 
-Uninstall:
+Use copies instead of symlinks when the checkout will not remain at the same path:
+
+```bash
+./install.sh --prefix "$HOME/.local" --copy
+```
+
+Or choose the final script directory directly:
+
+```bash
+./install.sh --bindir "$HOME/bin" --copy
+```
+
+## Configure integrations
+
+The following flags may be combined. The installer first installs all shell scripts, then updates the requested host-tool configurations.
+
+| Integration | Flag | Default destination |
+| --- | --- | --- |
+| Codex CLI | `--configure-codex` | `~/.codex/config.toml` |
+| Claude Code | `--configure-claude` | `~/.claude/settings.json` |
+| Kimi Code CLI | `--configure-kimi` | `~/.kimi-code/config.toml` |
+| OpenCode | `--configure-opencode` | `~/.config/opencode/plugins/tmux-notify-jump.ts` |
+| Pi | `--configure-pi` | `~/.pi/agent/extensions/tmux-notify-jump.ts` |
+
+Example:
+
+```bash
+./install.sh --prefix "$HOME/.local" --symlink \
+  --configure-codex \
+  --configure-claude \
+  --configure-kimi
+```
+
+Configuration destinations can be overridden:
+
+```bash
+./install.sh --prefix "$HOME/.local" --symlink \
+  --configure-codex --codex-config /path/to/config.toml \
+  --configure-claude --claude-config /path/to/settings.json \
+  --configure-kimi --kimi-config /path/to/kimi-config.toml \
+  --configure-opencode --opencode-plugin-path /path/to/opencode/plugins \
+  --configure-pi --pi-extension-path /path/to/pi/extensions
+```
+
+The installer creates timestamped backups before modifying existing supported configuration files or replacing plugin/extension files. It will not overwrite an existing top-level Codex `notify` setting, a Kimi top-level `hooks` value, or incompatible Claude hook schemas; follow the printed manual instructions in those cases.
+
+## Manual installation
+
+Keep the shared library and platform scripts next to the cross-platform entry point:
+
+```bash
+mkdir -p "$HOME/.local/bin"
+
+chmod +x \
+  tmux-notify-jump \
+  tmux-notify-jump-lib.sh \
+  tmux-notify-jump-linux.sh \
+  tmux-notify-jump-macos.sh \
+  tmux-notify-jump-hook.sh \
+  notify-codex.sh \
+  notify-claude-code.sh \
+  notify-kimi-code.sh \
+  notify-opencode.sh \
+  notify-pi.sh
+
+for file in \
+  tmux-notify-jump \
+  tmux-notify-jump-lib.sh \
+  tmux-notify-jump-linux.sh \
+  tmux-notify-jump-macos.sh \
+  tmux-notify-jump-hook.sh \
+  notify-codex.sh \
+  notify-claude-code.sh \
+  notify-kimi-code.sh \
+  notify-opencode.sh \
+  notify-pi.sh
+do
+  ln -s "/path/to/tmux-notify-jump/$file" "$HOME/.local/bin/$file"
+done
+```
+
+The wrapper prefers the co-located `tmux-notify-jump`, then the command on `PATH`; `TMUX_NOTIFY_JUMP_SH` can override it.
+
+For manual OpenCode or Pi installation:
+
+```bash
+mkdir -p "$HOME/.config/opencode/plugins" "$HOME/.pi/agent/extensions"
+cp opencode-plugin/tmux-notify-jump.ts "$HOME/.config/opencode/plugins/"
+cp pi-extension/tmux-notify-jump.ts "$HOME/.pi/agent/extensions/"
+```
+
+## Verify
+
+Run from inside tmux:
+
+```bash
+tmux-notify-jump --list
+tmux-notify-jump --target "%1" --title "Test" --body "Click Jump"
+```
+
+Test without sending a notification or changing tmux state:
+
+```bash
+tmux-notify-jump --target "%1" --dry-run --title "Test" --body "Body"
+```
+
+Test focus-only mode outside tmux:
+
+```bash
+tmux-notify-jump --focus-only --title "Test" --body "Click to focus"
+```
+
+## Upgrade
+
+Pull the repository and rerun `install.sh` with the same options. Symlink installations immediately use updated files from the checkout; copy installations must be rerun after each update. Rerunning an integration configuration is designed to be idempotent when the expected entry already exists.
+
+## Uninstall
 
 ```bash
 ./install.sh --prefix "$HOME/.local" --uninstall
 ```
 
-### Manual Installation
-
-```bash
-git clone https://github.com/hmgle/tmux-notify-jump.git
-cd tmux-notify-jump
-chmod +x tmux-notify-jump tmux-notify-jump-linux.sh tmux-notify-jump-macos.sh tmux-notify-jump-hook.sh notify-codex.sh notify-claude-code.sh
-```
-
-Put it on your PATH:
-
-```bash
-export PATH="$PATH:/path/to/tmux-notify-jump"
-# or:
-mkdir -p "$HOME/.local/bin"
-ln -sf "/path/to/tmux-notify-jump/tmux-notify-jump" "$HOME/.local/bin/tmux-notify-jump"
-```
-
-## Verify
-
-Run these from inside tmux:
-
-```bash
-tmux-notify-jump --list
-tmux-notify-jump "0:0.0" "Test" "Click Jump to switch panes"
-```
-
-Test focus-only mode (no tmux required):
-
-```bash
-tmux-notify-jump --focus-only --title "Test" --body "Click to focus terminal"
-```
-
-If you don't see action buttons, see [Troubleshooting](Troubleshooting).
+This removes the installed shell files from the selected `bin` directory. It does not undo host-tool configuration, remove timestamped backups, or remove the OpenCode plugin and Pi extension. Remove those entries/files manually if desired.

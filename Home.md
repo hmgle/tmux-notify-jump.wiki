@@ -1,85 +1,96 @@
 # tmux-notify-jump
 
-Send a desktop notification on Linux/X11 or macOS.
-
-- If tmux is available, you can jump to a target tmux pane when you click an action button.
-- If tmux is not available, you can still use it as a notification + "focus my terminal" helper (`--focus-only`).
-
-In other words: it's tmux-aware, but not tmux-only.
+Send a desktop notification on Linux/X11 or macOS, then jump to the originating tmux pane when the notification is clicked. It can also work without tmux as a notification plus "focus my terminal" helper.
 
 Demo:
 
 https://github.com/user-attachments/assets/9717e123-f016-4c22-b112-eff8ce22f804
 
-## What's in this repo
-
-- `tmux-notify-jump`: cross-platform entry point (auto-selects Linux/macOS implementation)
-- `tmux-notify-jump-linux.sh`: Linux/X11 implementation (`notify-send` + optional `xdotool`)
-- `tmux-notify-jump-macos.sh`: macOS implementation (`terminal-notifier` + `osascript`)
-- `notify-codex.sh`: Codex CLI wrapper (reads JSON from `$1`)
-- `notify-claude-code.sh`: Claude Code wrapper (reads JSON from stdin)
-
 ## Features
 
-- **Cross-Platform**: Works on Linux/X11 and macOS
-- **Desktop Notifications**: Send notifications with customizable title and body
-- **Click-to-Jump**: Click the notification action button to instantly jump to the target tmux pane
-- **Focus-Only Mode**: Works without tmux - just focuses your terminal window on click
-- **Dialog UI Mode**: Optional modal dialog with explicit buttons (requires zenity/kdialog/yad on Linux)
-- **Terminal Focus**: Focus the terminal window hosting your tmux session (X11: xdotool; macOS: osascript)
-- **AI Tool Integration**: Ready-to-use wrappers for [Codex CLI](Codex-Integration) and [Claude Code](Claude-Code-Integration)
-- **Unicode Support**: Proper handling of CJK and other wide characters
-- **Deduplication**: Suppress duplicate notifications within a configurable time window
-- **Flexible Configuration**: Extensive environment variables and command-line options
+- Cross-platform entry point with Linux/X11 and macOS implementations
+- Click-to-jump using a stable tmux pane ID (`%1`) or `session:window.pane`
+- Focus-only mode when no tmux server or target is available
+- Notification and modal dialog UIs
+- Sender-aware terminal focus in multi-client tmux setups
+- WezTerm tab/pane activation on Linux when the sender TTY can be matched
+- Duplicate-notification suppression, Unicode-aware truncation, and body wrapping
+- Multiple tmux socket support and safe handling of control-mode clients
+- Ready-to-use integrations for tmux hooks, Codex CLI, Claude Code, Kimi Code CLI, OpenCode, and Pi
+- Remote SSH notification suppression by default for the AI-tool wrappers
 
-## Quick Start
+## Repository components
+
+| Path | Purpose |
+| --- | --- |
+| `tmux-notify-jump` | Cross-platform entry point; selects Linux or macOS |
+| `tmux-notify-jump-lib.sh` | Shared argument, tmux, dedupe, filtering, and text helpers |
+| `tmux-notify-jump-linux.sh` | Linux/X11 implementation using `notify-send` and optional terminal activation |
+| `tmux-notify-jump-macos.sh` | macOS implementation using `terminal-notifier` and `osascript` |
+| `tmux-notify-jump-hook.sh` | Adapter for native tmux hooks and `#{hook_pane}` |
+| `notify-codex.sh` | Codex CLI notify adapter; reads JSON from `$1` |
+| `notify-claude-code.sh` | Claude Code hook adapter; reads JSON from stdin |
+| `notify-kimi-code.sh` | Kimi Code CLI hook adapter; reads JSON from stdin |
+| `notify-opencode.sh` | OpenCode event adapter; reads plugin JSON from stdin |
+| `opencode-plugin/tmux-notify-jump.ts` | OpenCode plugin event bridge |
+| `notify-pi.sh` | Pi event adapter; reads extension JSON from stdin |
+| `pi-extension/tmux-notify-jump.ts` | Pi coding agent extension bridge |
+| `install.sh` | Installs scripts and optionally configures integrations |
+
+## Quick start
 
 ```bash
-# Clone the repository
 git clone https://github.com/hmgle/tmux-notify-jump.git
 cd tmux-notify-jump
 
-# Install (recommended)
+# Install all shell entry points into ~/.local/bin.
 ./install.sh --prefix "$HOME/.local" --symlink
 
-# Or make scripts executable manually
-chmod +x tmux-notify-jump notify-codex.sh notify-claude-code.sh
+# Jump mode.
+tmux-notify-jump --target "%1" --title "Task complete" --body "Click to jump"
 
-# Send a notification (jump mode)
-./tmux-notify-jump "0:0.0" "Task Complete" "Click to jump"
+# No tmux required.
+tmux-notify-jump --focus-only --title "Done" --body "Click to focus the terminal"
+```
 
-# Send a notification (focus-only mode, no tmux required)
-./tmux-notify-jump --focus-only --title "Done" --body "Click to focus terminal"
+For an AI-tool integration, add one of the opt-in configuration flags:
+
+```bash
+./install.sh --prefix "$HOME/.local" --symlink --configure-codex
+./install.sh --prefix "$HOME/.local" --symlink --configure-claude
+./install.sh --prefix "$HOME/.local" --symlink --configure-kimi
+./install.sh --prefix "$HOME/.local" --symlink --configure-opencode
+./install.sh --prefix "$HOME/.local" --symlink --configure-pi
 ```
 
 ## Documentation
 
-- [Installation](Installation) - System requirements and setup
-- [Usage](Usage) - Command-line options and examples
-- [Codex Integration](Codex-Integration) - Configure with Codex CLI
-- [Claude Code Integration](Claude-Code-Integration) - Configure with Claude Code hooks
-- [Troubleshooting](Troubleshooting) - Common issues and solutions
+- [Installation](Installation) — dependencies, installer modes, upgrades, and removal
+- [Usage](Usage) — targets, options, environment variables, and jump-client selection
+- [tmux Hooks Integration](Tmux-Hooks-Integration) — bell, activity, and pane-exit hooks
+- [Codex Integration](Codex-Integration)
+- [Claude Code Integration](Claude-Code-Integration)
+- [Kimi Code Integration](Kimi-Code-Integration)
+- [Pi Integration](Pi-Integration)
+- [Development](Development) — syntax, lint, test, and quality commands
+- [Troubleshooting](Troubleshooting) — notification, focus, tmux, and wrapper diagnostics
 
-## How It Works
+## Platform requirements
 
-1. The script sends a desktop notification with action buttons
-   - Linux: `notify-send` (or zenity/kdialog/yad in dialog mode)
-   - macOS: `terminal-notifier` (or osascript dialog in dialog mode)
-2. When you click the "Jump" button, the script:
-   - Focuses the terminal window (using `xdotool` on Linux or `osascript` on macOS)
-   - Switches the tmux client to the target session
-   - Selects the target window and pane
-3. In `--focus-only` mode, clicking just focuses your terminal (no tmux required)
+### Linux
 
-## Requirements
+- `notify-send` with `-A` and `--wait` support
+- `tmux` for jump mode; optional in focus-only mode
+- X11 for terminal focusing; Wayland automatically disables the focus step, but notifications and tmux switching still work
+- Optional `xdotool` for general X11 focusing
+- Optional `awesome-client` as an AwesomeWM activation path
+- Optional `wezterm` plus `python3` or `jq` for exact WezTerm tab/pane activation
+- Optional `zenity`, `kdialog`, or `yad` for dialog UI
 
-- **Linux + X11** (Wayland focusing is not supported)
-  - `tmux` (required for jump mode; optional for `--focus-only`)
-  - `notify-send` (libnotify) with action support
-  - Optional: `zenity`/`kdialog`/`yad` for dialog UI mode
-- **macOS**
-  - `tmux` (required for jump mode; optional for `--focus-only`)
-  - `terminal-notifier`
-  - `osascript` (built-in)
+### macOS
 
-See [Installation](Installation) for full requirements and optional dependencies.
+- `terminal-notifier`
+- `osascript` (built in)
+- `tmux` for jump mode; optional in focus-only mode
+
+All Codex, Claude, Kimi, OpenCode, and Pi wrapper scripts require `jq`. See [Installation](Installation) for details.

@@ -149,6 +149,7 @@ CLAUDE_NOTIFY_TIMEOUT_MS_BY_TYPE="idle_prompt:10000"
 - Unlike Codex CLI which passes JSON as `$1`, Claude Code passes JSON via stdin
 - If Claude hooks run without tmux env but a tmux server is running, set `CLAUDE_NOTIFY_FALLBACK_TARGET=1`
 - If tmux isn't available/running, the wrapper falls back to `--focus-only` by default
+- Notifications are suppressed if any ordinary client in the current tmux session appears to be attached through SSH; set `TMUX_NOTIFY_REMOTE=1` to allow them
 - The wrapper prefers `tmux-notify-jump` on your `PATH`. To override, set `TMUX_NOTIFY_JUMP_SH`
 
 ## macOS Notes

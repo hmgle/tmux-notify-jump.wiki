@@ -80,6 +80,7 @@ TMUX_NOTIFY_UI=dialog
 - The notification title includes the event type and last assistant message summary
 - If you can't run Codex inside tmux, set `CODEX_NOTIFY_FALLBACK_TARGET=1` to target the most recently active tmux pane
 - If tmux isn't available/running, the wrapper falls back to `--focus-only` by default
+- Notifications are suppressed if any ordinary client in the current tmux session appears to be attached through SSH; set `TMUX_NOTIFY_REMOTE=1` to allow them
 - The wrapper prefers `tmux-notify-jump` on your `PATH`. To override, set `TMUX_NOTIFY_JUMP_SH`
 
 ## macOS Notes
