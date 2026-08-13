@@ -16,7 +16,7 @@ https://github.com/user-attachments/assets/9717e123-f016-4c22-b112-eff8ce22f804
 - WezTerm tab/pane activation on Linux when the sender TTY can be matched
 - Duplicate-notification suppression, Unicode-aware truncation, and body wrapping
 - Multiple tmux socket support and safe handling of control-mode clients
-- Ready-to-use integrations for tmux hooks, Codex CLI, Claude Code, Kimi Code CLI, OpenCode, and Pi
+- Ready-to-use integrations for tmux hooks, Codex CLI, Claude Code, Kimi Code CLI, Grok Build, OpenCode, and Pi
 - Remote SSH notification suppression by default for the AI-tool wrappers
 
 ## Repository components
@@ -31,6 +31,7 @@ https://github.com/user-attachments/assets/9717e123-f016-4c22-b112-eff8ce22f804
 | `notify-codex.sh` | Codex CLI notify adapter; reads JSON from `$1` |
 | `notify-claude-code.sh` | Claude Code hook adapter; reads JSON from stdin |
 | `notify-kimi-code.sh` | Kimi Code CLI hook adapter; reads JSON from stdin |
+| `notify-grok.sh` | Grok Build native hook adapter; reads camelCase JSON from stdin |
 | `notify-opencode.sh` | OpenCode event adapter; reads plugin JSON from stdin |
 | `opencode-plugin/tmux-notify-jump.ts` | OpenCode plugin event bridge |
 | `notify-pi.sh` | Pi event adapter; reads extension JSON from stdin |
@@ -59,6 +60,7 @@ For an AI-tool integration, add one of the opt-in configuration flags:
 ./install.sh --prefix "$HOME/.local" --symlink --configure-codex
 ./install.sh --prefix "$HOME/.local" --symlink --configure-claude
 ./install.sh --prefix "$HOME/.local" --symlink --configure-kimi
+./install.sh --prefix "$HOME/.local" --symlink --configure-grok
 ./install.sh --prefix "$HOME/.local" --symlink --configure-opencode
 ./install.sh --prefix "$HOME/.local" --symlink --configure-pi
 ```
@@ -71,6 +73,7 @@ For an AI-tool integration, add one of the opt-in configuration flags:
 - [Codex Integration](Codex-Integration)
 - [Claude Code Integration](Claude-Code-Integration)
 - [Kimi Code Integration](Kimi-Code-Integration)
+- [Grok Build Integration](Grok-Build-Integration)
 - [OpenCode Integration](OpenCode-Integration)
 - [Pi Integration](Pi-Integration)
 - [Development](Development) — syntax, lint, test, and quality commands
@@ -94,4 +97,4 @@ For an AI-tool integration, add one of the opt-in configuration flags:
 - `osascript` (built in)
 - `tmux` for jump mode; optional in focus-only mode
 
-All Codex, Claude, Kimi, OpenCode, and Pi wrapper scripts require `jq`. See [Installation](Installation) for details.
+All Codex, Claude, Kimi, Grok, OpenCode, and Pi wrapper scripts require `jq`. See [Installation](Installation) for details.

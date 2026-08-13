@@ -1,6 +1,6 @@
 # Installation
 
-The installer places the cross-platform entry point, shared library, platform implementations, tmux hook adapter, and all five AI-tool wrapper scripts in one `bin` directory. Integration configuration is opt-in.
+The installer places the cross-platform entry point, shared library, platform implementations, tmux hook adapter, and all six AI-tool wrapper scripts in one `bin` directory. Integration configuration is opt-in.
 
 ## Requirements
 
@@ -23,9 +23,9 @@ The installer places the cross-platform entry point, shared library, platform im
 
 ### Integration wrappers
 
-`notify-codex.sh`, `notify-claude-code.sh`, `notify-kimi-code.sh`, `notify-opencode.sh`, and `notify-pi.sh` require `jq`. A missing `jq` makes the wrapper exit successfully without notifying so it does not break the host tool.
+`notify-codex.sh`, `notify-claude-code.sh`, `notify-kimi-code.sh`, `notify-grok.sh`, `notify-opencode.sh`, and `notify-pi.sh` require `jq`. A missing `jq` makes the wrapper exit successfully without notifying so it does not break the host tool.
 
-Automatic Claude Code configuration also requires `python3`. OpenCode and Pi require their normal TypeScript plugin/extension support.
+Automatic Claude Code and Grok Build configuration also require `python3`. OpenCode and Pi require their normal TypeScript plugin/extension support.
 
 ## Recommended installation
 
@@ -62,6 +62,7 @@ The following flags may be combined. The installer first installs all shell scri
 | Codex CLI | `--configure-codex` | `~/.codex/config.toml` |
 | Claude Code | `--configure-claude` | `~/.claude/settings.json` |
 | Kimi Code CLI | `--configure-kimi` | `~/.kimi-code/config.toml` |
+| Grok Build | `--configure-grok` | `$GROK_HOME/hooks/tmux-notify-jump.json` or `~/.grok/hooks/tmux-notify-jump.json` |
 | OpenCode | `--configure-opencode` | `~/.config/opencode/plugins/tmux-notify-jump.ts` |
 | Pi | `--configure-pi` | `~/.pi/agent/extensions/tmux-notify-jump.ts` |
 
@@ -71,7 +72,8 @@ Example:
 ./install.sh --prefix "$HOME/.local" --symlink \
   --configure-codex \
   --configure-claude \
-  --configure-kimi
+  --configure-kimi \
+  --configure-grok
 ```
 
 Configuration destinations can be overridden:
@@ -81,11 +83,12 @@ Configuration destinations can be overridden:
   --configure-codex --codex-config /path/to/config.toml \
   --configure-claude --claude-config /path/to/settings.json \
   --configure-kimi --kimi-config /path/to/kimi-config.toml \
+  --configure-grok --grok-hooks-path /path/to/grok/hooks \
   --configure-opencode --opencode-plugin-path /path/to/opencode/plugins \
   --configure-pi --pi-extension-path /path/to/pi/extensions
 ```
 
-The installer creates timestamped backups before modifying existing supported configuration files or replacing plugin/extension files. It will not overwrite an existing top-level Codex `notify` setting, a Kimi top-level `hooks` value, or incompatible Claude hook schemas; follow the printed manual instructions in those cases.
+The installer creates timestamped backups before modifying existing supported configuration files or replacing plugin/extension files. It will not overwrite an existing top-level Codex `notify` setting, a Kimi top-level `hooks` value, or incompatible Claude/Grok hook schemas; follow the printed manual instructions in those cases. Grok configuration is merged per event and is idempotent when the expected handlers already exist.
 
 ## Manual installation
 
@@ -103,6 +106,7 @@ chmod +x \
   notify-codex.sh \
   notify-claude-code.sh \
   notify-kimi-code.sh \
+  notify-grok.sh \
   notify-opencode.sh \
   notify-pi.sh
 
@@ -115,6 +119,7 @@ for file in \
   notify-codex.sh \
   notify-claude-code.sh \
   notify-kimi-code.sh \
+  notify-grok.sh \
   notify-opencode.sh \
   notify-pi.sh
 do
@@ -163,4 +168,4 @@ Pull the repository and rerun `install.sh` with the same options. Symlink instal
 ./install.sh --prefix "$HOME/.local" --uninstall
 ```
 
-This removes the installed shell files from the selected `bin` directory. It does not undo host-tool configuration, remove timestamped backups, or remove the OpenCode plugin and Pi extension. Remove those entries/files manually if desired.
+This removes the installed shell files from the selected `bin` directory. It does not undo host-tool configuration, remove timestamped backups, remove the Grok hook JSON, or remove the OpenCode plugin and Pi extension. Remove those entries/files manually if desired.

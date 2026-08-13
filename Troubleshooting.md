@@ -167,10 +167,19 @@ Then enable the tool-specific log:
 | Codex | `CODEX_NOTIFY_DEBUG=1` | `~/.codex/log/notify-codex.log` |
 | Claude Code | `CLAUDE_NOTIFY_DEBUG=1` | `~/.claude/log/notify-claude-code.log` |
 | Kimi Code | `KIMI_NOTIFY_DEBUG=1` | `~/.kimi-code/logs/notify-kimi-code.log` |
+| Grok Build | `GROK_NOTIFY_DEBUG=1` | `$GROK_HOME/logs/notify-grok.log` or `~/.grok/logs/notify-grok.log` |
 | OpenCode | `OPENCODE_NOTIFY_DEBUG=1` | `~/.config/opencode/log/notify-opencode.log` |
 | Pi | `PI_NOTIFY_DEBUG=1` | `~/.pi/agent/logs/notify-pi.log` |
 
 Tool-specific `*_NOTIFY_DEBUG_LOG` variables override these paths.
+
+For Grok Build, verify that the native hook file is loaded with:
+
+```bash
+grok inspect --json | jq '.hooks[] | select(.target | endswith("notify-grok.sh"))'
+```
+
+Grok sends native hook input through stdin with camelCase fields such as `hookEventName`, `notificationType`, `toolName`, and `errorDetails`. The Claude wrapper expects snake_case fields and is not a drop-in replacement. The Grok wrapper also ignores `stop` events whose `reason` is not `end_turn`, because Grok emits additional Stop notifications during session shutdown.
 
 ## Notification is suppressed in an SSH session
 

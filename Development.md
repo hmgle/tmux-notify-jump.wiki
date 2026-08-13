@@ -40,7 +40,7 @@ The Bats suite covers:
 - tmux pane/target parsing
 - ordinary versus control-mode tmux client inventory and jump selection
 - Linux/macOS dry-run and entry-point smoke paths
-- Kimi, OpenCode, and Pi wrapper smoke paths
+- Kimi, Grok, OpenCode, and Pi wrapper smoke paths
 
 Desktop focus and real notification-daemon interaction still require manual checks on their respective platforms.
 

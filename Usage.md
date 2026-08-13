@@ -115,7 +115,7 @@ Deduplication records are stored under `$XDG_CACHE_HOME/tmux-notify-jump/dedupe`
 
 ### Wrapper fallback and policy
 
-These variables are consumed by the Codex, Claude, Kimi, OpenCode, and Pi adapters rather than by a direct target invocation:
+These variables are consumed by the Codex, Claude, Kimi, Grok, OpenCode, and Pi adapters rather than by a direct target invocation:
 
 | Variable | Description | Default |
 | --- | --- | --- |
@@ -226,5 +226,6 @@ TMUX_NOTIFY_DEBUG=1 tmux-notify-jump --target "%1" --dry-run
 - [Codex Integration](Codex-Integration)
 - [Claude Code Integration](Claude-Code-Integration)
 - [Kimi Code Integration](Kimi-Code-Integration)
+- [Grok Build Integration](Grok-Build-Integration)
 - [OpenCode Integration](OpenCode-Integration)
 - [Pi Integration](Pi-Integration)
